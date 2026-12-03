@@ -279,7 +279,6 @@ const JobPostingEdit = () => {
         if (isSubmitting) return;
         setIsSubmitting(true);
 
-        debugger;
         try {
             await apiRequest(url, payload, { method: method });
 
@@ -404,20 +403,11 @@ const JobPostingEdit = () => {
                                         onChange={handleInputChange}
                                         value={state.posting_url_domain || ''}>
                                         <option value="">Select Posting Domain</option>
-                                        <option value="LinkedIn Easy Apply">LinkedIn Easy Apply</option>
-                                        <option value="Dice Easy Apply">Dice Easy Apply</option>
-                                        <option value="Indeed">Indeed</option>
-                                        <option value="Greenhouse">Greenhouse</option>
-                                        <option value="My Workday Jobs">My Workday Jobs</option>
-                                        <option value="Lever">Lever</option>
-                                        <option value="Ashby HQ">Ashby HQ</option>
-                                        <option value="ICIMS">ICIMS</option>
-                                        <option value="JobVite">JobVite</option>
-                                        <option value="Bamboo HR">Bamboo HR</option>
-                                        <option value="Breezy HR">Breezy HR</option>
-                                        <option value="Cal Careers">Cal Careers</option>
-                                        <option value="Custom / In House">Custom / In House</option>
-                                        <option value="Other">Other</option>
+                                        {state.listing_sources.map((option) => (
+                                            <option key={option.id} value={option.name}>
+                                                {option.name}
+                                            </option>
+                                        ))}
                                     </Input>
 
                                 </FormGroup>
@@ -566,12 +556,6 @@ const JobPostingEdit = () => {
                                                 {option.name}
                                             </option>
                                         ))}
-                                        {/* <option value="Application Submission">Application Submission</option>
-                                        <option value="Screening">Screening</option>
-                                        <option value="HR Interview">HR Interview</option>
-                                        <option value="Code Test">Code Test</option>
-                                        <option value="Hiring Manager Interview">Hiring Manager Interview</option>
-                                        <option value="Team Interview">Team Interview</option> */}
                                     </Input>
                                 </FormGroup>
                             </Col>
