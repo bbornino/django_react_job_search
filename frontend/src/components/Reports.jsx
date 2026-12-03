@@ -28,8 +28,10 @@ const Reports = () => {
     const [report, setReport] = useState({
         report_name: '',
         report_title: '',
+        report_default_sort_field: '',
         report_columns: [],
         report_data: [],
+        
     });
     const navigate = useNavigate();
     const { apiRequest } = useApiRequest();
@@ -52,14 +54,18 @@ const Reports = () => {
                     },
                     sortable: fieldInfo.sortable,
                     sortField: row => row[fieldInfo.field_name],
+                    ...(fieldInfo.field_width && {width: fieldInfo.field_width})
                 }
 
                 tableColumns.push(fieldObj)
             })
 
             setReport({
-                report_data: reportData.report_data, report_name: reportName,
-                report_columns: tableColumns, report_title: reportData.report_name
+                report_data: reportData.report_data, 
+                report_name: reportName,
+                report_columns: tableColumns, 
+                report_title: reportData.report_name,
+                report_default_sort_field: reportData.report_default_sort_field,
             })
         }
     }, [apiRequest])
@@ -90,6 +96,11 @@ const Reports = () => {
         navigate('/reports/' + report.report_name + '/' + startDate);
     }
 
+    const onRowClicked = (row, event) => {
+        if ("id" in row) {
+            navigate('/job-posting-edit/' + row.id)
+        }
+    };
 
     return (
         <Container fluid className="full-width-page">
@@ -113,7 +124,12 @@ const Reports = () => {
             </Row>
             <DataTableBase enableExport
                 columns={report.report_columns}
-                data={report.report_data} />
+                data={report.report_data}
+                onRowClicked={onRowClicked} 
+                {... (report.report_default_sort_field 
+                    ? {defaultSortFieldId: report.report_default_sort_field }
+                    : {}) }
+                />
         </Container>
     )
 

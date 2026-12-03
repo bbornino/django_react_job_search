@@ -374,11 +374,11 @@ def job_postings_report(request, report_type, reference_date=None):
             status=status.HTTP_401_UNAUTHORIZED,
         )
 
-    valid_report_types = ["postingsAppliedSince", "perSite", "perWeek"]
+    valid_report_types = ["postingsAppliedSince", "perSite", "perWeek", "emptyPostingUrlDomain", "postingUrlDomain", "perJobBoard"]
     if report_type not in valid_report_types:
         return Response(
             {
-                "error": "Invalid report type. Valid types are: postingsAppliedSince, perSite, perWeek."
+                "error": "Invalid report type. Valid types are: " + " ".join(valid_report_types)
             },
             status=status.HTTP_400_BAD_REQUEST,
         )
@@ -399,6 +399,7 @@ def job_postings_report(request, report_type, reference_date=None):
 
     # Initialize report metadata
     report_name = ""
+    report_default_sort_field = ""
     report_fields = []
     report_data = []
 
@@ -550,6 +551,68 @@ def job_postings_report(request, report_type, reference_date=None):
             cursor.execute(sql_query, [reference_date or "2024-01-01", request.user.id])
             report_data = dictfetchall(cursor)
 
+    elif report_type == "perJobBoard":
+        report_name = (
+            f"Postings Per Job Board since {formatted_date}"
+            if reference_date
+            else "Postings Per Job Board"
+        )
+        report_fields = [
+            {"field_title": "Job Board Name", "field_name": "posting_url_domain", "sortable": True},
+            {"field_title": "Job Board Count", "field_name": "board_count", "sortable": True},
+        ]
+
+        sql_query = """
+            SELECT p.posting_url_domain, COUNT(p.id) AS board_count
+            FROM job_search_jobposting p
+            WHERE p.applied_at >= %s AND p.user_id = %s
+            GROUP BY p.posting_url_domain
+            ORDER BY board_count DESC
+        """
+        with connection.cursor() as cursor:
+            cursor.execute(sql_query, [reference_date or "2024-01-01", request.user.id])
+            report_data = dictfetchall(cursor)
+    
+    elif report_type == "emptyPostingUrlDomain":
+        report_name = "Postings with Empty Posting URL Domain"
+        report_default_sort_field = "posting_url_full"
+        report_fields = [
+            {"field_title": "id", "field_name": "id", "sortable": True, "field_width": "80px"},
+            {"field_title": "Company Name", "field_name": "company_name", "sortable": True, "field_width": "200px"},
+            {"field_title": "Posting Full URL", "field_name": "posting_url_full", "sortable": True},
+            {"field_title": "Posting Title", "field_name": "posting_title", "sortable": True},
+            {"field_title": "Posting URL Domain", "field_name": "posting_url_domain", "sortable": True, "field_width": "100px"}
+        ]
+
+        sql_query = """
+            SELECT id, company_name, posting_title, posting_url_full, posting_url_domain
+            FROM job_search_jobposting p
+            WHERE p.posting_url_domain = '' AND p.posting_url_full != ''
+                AND p.user_id = %s
+            ORDER BY posting_url_full
+        """
+        with connection.cursor() as cursor:
+            cursor.execute(sql_query, [request.user.id])
+            report_data = dictfetchall(cursor)
+    elif report_type == "postingUrlDomain":
+        report_name = "Postings with Posting URL Domain"
+        report_default_sort_field = "posting_url_full"
+        report_fields = [
+            {"field_title": "id", "field_name": "id", "sortable": True, "field_width": "80px"},
+            {"field_title": "Company Name", "field_name": "company_name", "sortable": True, "field_width": "200px"},
+            {"field_title": "Posting URL Domain", "field_name": "posting_url_domain", "sortable": True, "field_width": "300px"},
+            {"field_title": "Posting Full URL", "field_name": "posting_url_full", "sortable": True},
+        ]
+
+        sql_query = """
+            SELECT id, company_name, posting_title, posting_url_full, posting_url_domain
+            FROM job_search_jobposting p
+            WHERE p.posting_url_domain != '' AND p.posting_url_full != ''
+                AND p.user_id = %s
+        """
+        with connection.cursor() as cursor:
+            cursor.execute(sql_query, [request.user.id])
+            report_data = dictfetchall(cursor)
     else:
         return Response(
             {"error": "Invalid date format."}, status=status.HTTP_400_BAD_REQUEST
@@ -560,6 +623,7 @@ def job_postings_report(request, report_type, reference_date=None):
         "report_name": report_name,
         "report_fields": report_fields,
         "report_data": report_data,
+        "report_default_sort_field": report_default_sort_field
     }
 
     # Serialize the response using ReportJobPostingSerializer

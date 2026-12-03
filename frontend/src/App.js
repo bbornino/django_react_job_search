@@ -139,6 +139,9 @@ function App() {
                   <DropdownItem tag={Link} to="/reports/postingsAppliedSince">Postings Applied</DropdownItem>
                   <DropdownItem tag={Link} to="/reports/perSite">Per Site</DropdownItem>
                   <DropdownItem tag={Link} to="/reports/perWeek">Per Week</DropdownItem>
+                  <DropdownItem tag={Link} to="/reports/emptyPostingUrlDomain">Postings with Empty Posting URL Domain</DropdownItem>
+                  <DropdownItem tag={Link} to="/reports/postingUrlDomain">Postings with Posting URL Domain</DropdownItem>
+                  <DropdownItem tag={Link} to="/reports/perJobBoard">Postings Per Posting URL Domain</DropdownItem>
                 </DropdownMenu>
               </UncontrolledDropdown>
             </Nav>
