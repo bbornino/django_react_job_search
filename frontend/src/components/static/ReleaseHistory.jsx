@@ -17,6 +17,14 @@ class ReleaseHistory extends Component {
 
                 <Row>
                     <Col>
+                        <h2>December 3, 2026 - Release 6.1</h2>
+                        <ul>
+                            <li>Add Postings Per Job Board, Postings with Posting URL Domain, and Postings with Empty Posting URL Domain reports</li>
+                            <li>Open the Job Posting edit page by clicking a report row</li>
+                            <li>Load Posting Domain options from the configurable Drop Down Options</li>
+                            <li>Add seed script to create a Demo user with sample job search data</li>
+                            <li>Fix Copy TSV for Excel button on non-HTTPS sites</li>
+                        </ul>
                         <h2>April 27, 2026 - Release 6.0</h2>
                         <ul>
                             <li>Add Dashboard Report Table soft encoding with configuration page</li>
